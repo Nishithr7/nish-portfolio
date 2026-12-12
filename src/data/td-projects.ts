@@ -12,6 +12,17 @@ export const cosmicSyntax: Body = {
   blurb:
     'An audiovisual experiment that transforms NASA space imagery into evolving particle systems, exploring data as emotion.',
   caseStudy: {
+    summary: {
+      question: 'Can scientific data be felt rather than read?',
+      built: 'The whole TouchDesigner network: images to points, a feedback flow field, particle trails, box instancing and the render setup.',
+    },
+    related: [
+      { title: 'Machine Hallucinations', by: 'Refik Anadol', year: '2019', note: 'Large-scale data paintings built from huge image archives.' },
+    ],
+    credits: [
+      { name: 'Nish', role: 'concept, design & development' },
+      { name: 'NASA', role: 'source imagery' },
+    ],
     meta: [
       { label: 'Type', value: 'Audiovisual experiment' },
       { label: 'Role', value: 'Concept, design & development' },
@@ -120,6 +131,17 @@ export const gestureOfControl: Body = {
   blurb:
     'An interactive audiovisual experiment where hand gestures control visual form and sound in real time, exploring motion as a primary interface.',
   caseStudy: {
+    summary: {
+      question: 'What happens when the body, not a button, is the interface?',
+      built: 'Starting from a hand-tracking tutorial, my own gesture mappings, state switching, visuals and sound in TouchDesigner.',
+    },
+    related: [
+      { title: 'Videoplace', by: 'Myron Krueger', year: '1970s–80s', note: 'Early room-scale work where the body itself was the input.' },
+    ],
+    credits: [
+      { name: 'Nish', role: 'concept, design & development' },
+    ],
+    // TODO(Nish): credit the tutorial this started from (author and link).
     meta: [
       { label: 'Type', value: 'Interactive audiovisual piece' },
       { label: 'Role', value: 'Concept, design & development' },
@@ -217,6 +239,17 @@ export const spatialCanvas: Body = {
   blurb:
     'An experiment in gesture-first creation, and a step toward environments where the body becomes the primary interface for expression.',
   caseStudy: {
+    summary: {
+      question: 'Can gesture alone carry the whole act of drawing: marks, tools and starting over?',
+      built: 'The gesture logic, depth-based pen-down, feedback brushes and watercolour look, in TouchDesigner.',
+    },
+    related: [
+      { title: 'Yellowtail', by: 'Golan Levin', year: '1998', note: 'Gestural drawing where strokes keep moving after the hand lets go.' },
+      { title: 'Tilt Brush', by: 'Google', year: '2016', note: 'Painting in 3D space with your hands in VR.' },
+    ],
+    credits: [
+      { name: 'Nish', role: 'concept, design & development' },
+    ],
     meta: [
       { label: 'Type', value: 'Interactive experiment' },
       { label: 'Role', value: 'Concept, design & development' },

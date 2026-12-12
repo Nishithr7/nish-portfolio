@@ -1,4 +1,10 @@
 import './styles.css';
+// fonts are bundled with the site (no Google Fonts request)
+import '@fontsource/space-grotesk/400.css';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/600.css';
+import '@fontsource/space-grotesk/700.css';
+
 import { findGalaxy, type Galaxy } from './data/galaxies';
 import type { OrbView } from './scene/galaxy';
 import { createUniverse } from './scene/universe';
@@ -23,7 +29,7 @@ const showGalaxyUI = (id: string | null) => {
   current = g?.id ?? null;
   body.classList.toggle('in-galaxy', !!g);
   hud.hidden = !g;
-  body.style.setProperty('--hue', g?.hue ?? '#5269E0');
+  body.style.setProperty('--hue', g?.hue ?? '#EDEBE6');
   if (g) {
     hudName.textContent = g.name;
     hudTag.textContent = g.tagline;

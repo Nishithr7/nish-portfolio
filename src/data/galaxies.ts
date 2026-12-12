@@ -15,6 +15,12 @@ export type Figure = {
 };
 
 export type CaseStudy = {
+  /** three-line summary at the top of the page */
+  summary?: { question: string; built: string };
+  /** earlier work this project builds on or sits next to */
+  related?: { title: string; by: string; year?: string; note: string; href?: string }[];
+  /** who made what */
+  credits?: { name: string; role: string }[];
   /** short facts shown under the title, e.g. Year / Type / Role */
   meta?: { label: string; value: string }[];
   tags?: string[];
@@ -51,12 +57,6 @@ export type Galaxy = {
   bodies: Body[];
 };
 
-const placeholder = (n: number, kind: string): Body => ({
-  slug: `${kind}-${n}`,
-  title: `${kind === 'work' ? 'Project' : 'Experiment'} ${n}`,
-  blurb: 'Details coming soon.',
-});
-
 const gestureTape: Body = {
   slug: 'gesture-tape',
   title: 'Gesture Tape',
@@ -65,6 +65,17 @@ const gestureTape: Body = {
     'A tiny open-source tool that records MediaPipe hand tracking as JSON and plays it back, so gesture interfaces can be built and tested without standing in front of a camera.',
   cover: 'covers/gesture-tape.webp',
   caseStudy: {
+    summary: {
+      question: 'How do you test a gesture interface without performing the gesture every single time?',
+      built: 'The recorder, a drop-in player with the same API as MediaPipe, smooth frame blending, sample tapes and tests. No dependencies.',
+    },
+    related: [
+      { title: 'VCR', by: 'Myron Marston', note: 'A Ruby library that records real web traffic once and replays it in tests. Gesture Tape does the same for hands.' },
+      { title: 'MediaPipe Hand Landmarker', by: 'Google', note: 'The hand tracker that Gesture Tape records and imitates.' },
+    ],
+    credits: [
+      { name: 'Nish', role: 'concept, design & development' },
+    ],
     meta: [
       { label: 'Year', value: '2026' },
       { label: 'Type', value: 'Open-source tool' },
@@ -126,12 +137,27 @@ const lumen: Body = {
   title: 'Lumen',
   tagline: 'Study anything, together',
   blurb:
-    'A spatial study table in the browser. Two people stand in front of a camera and a projector, summon a subject by voice (a human brain, the solar system, a city), take it apart with their hands, and watch it fill in from a blueprint drawing to a solid object as they understand it.',
+    'A shared study table in the browser. Two people stand at one projected surface, summon a subject by voice (a human brain, the solar system, a city), take it apart with their hands, and watch it turn from a blueprint drawing into a solid object as they come to understand it together.',
   cover: 'covers/lumen.webp',
   caseStudy: {
+    summary: {
+      question: 'What if a model showed what two people have understood together, instead of only what is there?',
+      built: 'The concept, interaction design and all the code: three.js scenes and shaders, hand tracking for two people, voice editing with Claude, and a subject format anyone can write.',
+    },
+    related: [
+      { title: 'Videoplace', by: 'Myron Krueger', year: '1970s–80s', note: 'Early room-scale work where the body itself was the input, with no gloves or controllers.' },
+      { title: 'inFORM', by: 'MIT Tangible Media Group', year: '2013', note: 'A shape-changing table for touching digital information with your hands.' },
+      { title: 'Dynamicland', by: 'Bret Victor and collaborators', year: '2017–', note: 'A building where computing happens on shared tables and walls, for groups rather than one person at a screen.', href: 'https://dynamicland.org' },
+      { title: 'Gesturing makes learning last', by: 'Susan Wagner Cook, Zachary Mitchell & Susan Goldin-Meadow', year: '2007', note: 'Children who gestured while learning a new idea kept it longer than children who only talked. Lumen asks whether the same holds when the gestures also move the model.' },
+      { title: 'Creating joint representations of collaborative problem solving with multi-touch technology', by: 'Emma Mercier & Steve Higgins', year: '2014', note: 'Groups at a shared multi-touch table used it to hold joint attention on the same thing, the effect Lumen depends on.' },
+    ],
+    credits: [
+      { name: 'Nish', role: 'concept, design & development' },
+      { name: 'BodyParts3D, DBCLS', role: 'brain anatomy data (CC BY 4.0)' },
+    ],
     meta: [
       { label: 'Year', value: '2026' },
-      { label: 'Type', value: 'Spatial learning tool' },
+      { label: 'Type', value: 'Shared learning tool' },
       { label: 'Role', value: 'Concept, design & development' },
       { label: 'Setup', value: 'Browser, webcam & projector' },
     ],
@@ -147,6 +173,8 @@ const lumen: Body = {
         paragraphs: [
           'A diagram in a textbook looks exactly the same before and after you understand it. Most learning tools are like that: they show the finished answer, beautifully rendered, and leave the understanding invisible.',
           'Lumen started from a simple question: what if a model showed what you have understood, instead of what is there? What if studying something were closer to drawing it, where the picture is unfinished until you have done the looking yourself?',
+          'A fair objection: a good video can already take a brain apart, layer by layer. But taking things apart isn’t the point. A video plays one way, to one viewer, in someone else’s order. Lumen is built for the moment when two people stand at the same table, point at the same structure, say “this one”, disagree about it, and can both see which parts they have understood and which are still drawings.',
+          'That changes what the tool is for. It isn’t a better way to show anatomy. It’s a shared surface where understanding becomes visible to both people at once, and where the gestures that operate the model (pointing, pulling a part out, holding it up) are the ones people already use to explain things to each other. Research on gesture suggests that moving your hands while you explain can help learning last. Whether that holds for gestures that also control a model is one of the things Lumen lets me test.',
         ],
       },
       {
@@ -271,6 +299,7 @@ gl_FragColor = vec4(mix(ghost, color, s), mix(ghostAlpha, 1.0, s));`,
       {
         heading: 'What’s next',
         paragraphs: [
+          'The first test I want to run is a simple comparison. Pairs study the same brain structures, half with a video of the exploded brain and half with Lumen, then each person explains three structures to someone new. Counting how often pairs point, how much they talk to each other and what they get right would show whether sharing the table changes how people learn, or only how it feels.',
           'The questions I want to keep working on are about drawing and learning. What if you could draw a subject into Lumen yourself, sketching the parts by hand before the computer fills them in? Can the blueprint record how a group came to understand something, as a drawing that grows over a session? And what happens when learners write their own subjects, so making the model is part of studying it?',
           'I want to keep building tools where the computer is a collaborator at the table: one that draws with you, shows its working, and makes understanding something you can see and share.',
         ],
@@ -288,6 +317,15 @@ const unbots: Body = {
     'An interactive, scroll-driven story for five ceramic robots who quit their jobs. Built in the browser with three.js, it is a website designed to do the opposite of what websites usually do: slow you down.',
   cover: 'covers/unbots.webp',
   caseStudy: {
+    summary: {
+      question: 'Can a website, the medium most tuned for distraction, make someone slower and calmer?',
+      built: 'The experience design and the three.js build: the single camera journey, the stroke-drawing shaders, both ways to meet the robots, generated sound, and the performance work.',
+    },
+    related: [
+      { title: 'Designing Calm Technology', by: 'Mark Weiser & John Seely Brown', year: '1995', note: 'Technology that informs without demanding attention.' },
+      { title: 'Slow Technology', by: 'Lars Hallnäs & Johan Redström', year: '2001', note: 'Design for reflection and taking time, rather than for efficiency.' },
+    ],
+    // TODO(Nish): add a credits list naming collaborators and the brand, and what each person did, before this goes live.
     meta: [
       { label: 'Year', value: '2026' },
       { label: 'Type', value: 'Interactive web story' },
@@ -445,6 +483,17 @@ const voxel: Body = {
     'An hour-long rite of passage into 3D. You shape one object across 14 short lessons in the browser, building it, lighting it and making it move, and leave with the words and gestures that Blender, Spline, three.js and After Effects all assume you already know.',
   cover: 'covers/voxel.webp',
   caseStudy: {
+    summary: {
+      question: 'What does a beginner need to know before any 3D tool, so that every tool’s tutorials finally make sense?',
+      built: 'The curriculum, the interaction design and the full app: a checklist engine that notices what you did, live code and prompt mirrors, and the clay interface.',
+    },
+    related: [
+      { title: 'Mindstorms', by: 'Seymour Papert', year: '1980', note: 'Constructionism: people learn best by building something they care about.' },
+      { title: 'Learnable Programming', by: 'Bret Victor', year: '2012', note: 'Show the state and make every change visible at once. Voxel’s live code mirror follows this idea.', href: 'http://worrydream.com/LearnableProgramming/' },
+    ],
+    credits: [
+      { name: 'Nish', role: 'concept, design & development' },
+    ],
     meta: [
       { label: 'Year', value: '2026' },
       { label: 'Type', value: 'Learning tool' },
@@ -596,21 +645,21 @@ export const galaxies: Galaxy[] = [
     id: 'work',
     name: 'Work',
     tagline: 'Client & studio projects',
-    hue: '#5269E0',
-    bodies: [1, 2, 3, 4, 5].map((n) => (n === 2 ? unbots : n === 3 ? lumen : n === 4 ? voxel : placeholder(n, 'work'))),
+    hue: '#F2B36B',
+    bodies: [lumen, unbots, voxel],
   },
   {
     id: 'play',
     name: 'Play',
     tagline: 'Experiments & side quests',
-    hue: '#30ABE8',
-    bodies: [cosmicSyntax, gestureOfControl, gestureTape, spatialCanvas, placeholder(5, 'play')],
+    hue: '#7ED6BC',
+    bodies: [gestureTape, cosmicSyntax, gestureOfControl, spatialCanvas],
   },
   {
     id: 'about',
     name: 'About',
     tagline: 'The human behind the signal',
-    hue: '#7547D1',
+    hue: '#C4AEF5',
     bodies: [
       { slug: 'bio', title: 'Bio', blurb: 'Who I am.' },
       { slug: 'skills', title: 'Skills', blurb: 'What I work with.' },

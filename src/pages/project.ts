@@ -1,4 +1,10 @@
 import './project.css';
+// fonts are bundled with the site (no Google Fonts request)
+import '@fontsource/space-grotesk/400.css';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/600.css';
+import '@fontsource/space-grotesk/700.css';
+import '@fontsource/space-mono/400.css';
 import { findGalaxy, type CaseStudy, type Figure, type Video } from '../data/galaxies';
 
 const params = new URLSearchParams(location.search);
@@ -53,6 +59,20 @@ const video = (v: Video) => {
 
 function renderCaseStudy(study: CaseStudy) {
   const root = $('.page__study');
+
+  if (study.summary) {
+    const dl = el('dl', 'study__summary');
+    const rows: [string, string][] = [
+      ['The question', study.summary.question],
+      ['What I built', study.summary.built],
+    ];
+    for (const [label, value] of rows) {
+      const row = el('div', 'study__summary-row');
+      row.append(el('dt', '', label), el('dd', '', value));
+      dl.append(row);
+    }
+    root.append(dl);
+  }
 
   if (study.meta?.length) {
     const dl = el('dl', 'study__meta');
@@ -123,6 +143,38 @@ function renderCaseStudy(study: CaseStudy) {
     root.append(sec);
     if (s.figures?.length) root.append(figureGroup(s.figures));
     s.videos?.forEach((v) => root.append(video(v)));
+  }
+
+  if (study.related?.length) {
+    const sec = el('section', 'study__section');
+    sec.append(el('h2', 'study__heading', 'Related work'));
+    const ul = el('ul', 'study__list');
+    for (const r of study.related) {
+      const li = el('li');
+      const title = el(r.href ? 'a' : 'cite', 'study__list-title', r.title);
+      if (r.href && title instanceof HTMLAnchorElement) {
+        title.href = r.href;
+        title.target = '_blank';
+        title.rel = 'noopener';
+      }
+      li.append(title, el('span', 'study__list-by', ` ${r.by}${r.year ? `, ${r.year}` : ''}`), el('p', '', r.note));
+      ul.append(li);
+    }
+    sec.append(ul);
+    root.append(sec);
+  }
+
+  if (study.credits?.length) {
+    const sec = el('section', 'study__section');
+    sec.append(el('h2', 'study__heading', 'Credits'));
+    const dl = el('dl', 'study__credits');
+    for (const c of study.credits) {
+      const row = el('div', 'study__credits-row');
+      row.append(el('dt', '', c.name), el('dd', '', c.role));
+      dl.append(row);
+    }
+    sec.append(dl);
+    root.append(sec);
   }
 
   if (study.tech?.length) {

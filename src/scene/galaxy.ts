@@ -271,8 +271,9 @@ export const createGalaxy = (data: Galaxy, index: number, pixelRatio: number, lo
       planet,
       rx,
       rz,
-      // 144Â° steps between neighbouring rings; shared speed keeps the spacing forever
-      angle: startAngle + (i * 4 * Math.PI) / data.bodies.length,
+      // spread neighbouring rings apart (144° steps for five planets); with an even count,
+      // two steps per turn would line planets up on the same ray, so use one step instead
+      angle: startAngle + (i * (data.bodies.length % 2 ? 4 : 2) * Math.PI) / data.bodies.length,
       speed: 0.04,
       hover: 0,
       hoverTarget: 0,

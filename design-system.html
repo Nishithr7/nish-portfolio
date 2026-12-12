@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Design system — nish.design.space</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/ui/tokens.css" />
+    <style>
+      /* reference page only: open at /design-system.html while running `npm run dev` (not part of the build) */
+      body {
+        margin: 0;
+        background: var(--color-bg);
+        color: var(--color-text);
+        font-family: var(--font-sans);
+        line-height: var(--leading-normal);
+      }
+      main {
+        max-width: 64rem;
+        margin: 0 auto;
+        padding: var(--space-16) var(--gutter);
+      }
+      h1 {
+        margin: 0;
+        font-size: var(--text-3xl);
+        font-weight: var(--weight-semibold);
+        line-height: var(--leading-tight);
+        letter-spacing: var(--tracking-tight);
+      }
+      h2 {
+        margin: var(--space-16) 0 var(--space-6);
+        font-size: var(--text-xl);
+        font-weight: var(--weight-medium);
+        letter-spacing: var(--tracking-snug);
+      }
+      .lead {
+        max-width: var(--measure);
+        font-size: var(--text-lg);
+        color: var(--color-text-muted);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+        gap: var(--space-4);
+      }
+      .swatch {
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--color-surface);
+      }
+      .swatch__chip {
+        height: 4.5rem;
+        display: flex;
+        align-items: flex-end;
+        padding: var(--space-3);
+        font-size: var(--text-lg);
+        font-weight: var(--weight-medium);
+      }
+      .swatch__body {
+        padding: var(--space-3);
+        font-size: var(--text-sm);
+      }
+      .swatch__name {
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+      }
+      .swatch__meta {
+        color: var(--color-text-muted);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 9rem 1fr;
+        gap: var(--space-4);
+        align-items: baseline;
+        padding: var(--space-3) 0;
+        border-bottom: 1px solid var(--color-border);
+      }
+      .row code,
+      .tok {
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        color: var(--color-text-subtle);
+      }
+      .space {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        padding: var(--space-1) 0;
+      }
+      .space__bar {
+        height: 0.75rem;
+        background: var(--color-work);
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="overline" style="color: var(--color-work)">nish.design.space</p>
+      <h1>Design system</h1>
+      <p class="lead">
+        One typeface, Space Grotesk, on a neutral space background. Every text colour meets WCAG AA, and the galaxy
+        accents meet AAA, so they work as text and as backgrounds for dark text. Tokens live in
+        <code class="tok">src/ui/tokens.css</code>.
+      </p>
+
+      <h2>Colour</h2>
+      <div class="grid" id="swatches"></div>
+
+      <h2>Type scale</h2>
+      <div id="type"></div>
+
+      <h2>Spacing</h2>
+      <div id="spacing"></div>
+
+      <h2>Components</h2>
+      <p class="overline" style="color: var(--color-play)">Overline · 12px · 0.14em</p>
+      <p style="max-width: var(--measure); font-size: var(--text-md); line-height: var(--leading-relaxed)">
+        Reading text is 18px with a 1.7 line height, set to a 40rem measure (about 68 characters per line), in the
+        primary text colour. Muted text is for supporting information such as captions and metadata, never for body
+        copy.
+      </p>
+    </main>
+    <script type="module">
+      const css = getComputedStyle(document.documentElement);
+      const v = (n) => css.getPropertyValue(n).trim();
+      const lum = (hex) => {
+        const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+        const f = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const ratio = (a, b) => {
+        const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+        return (x + 0.05) / (y + 0.05);
+      };
+      const bg = v('--color-bg');
+      const tokens = [
+        ['--color-bg', 'page background'],
+        ['--color-surface', 'cards, panels'],
+        ['--color-surface-raised', 'hover, active rows'],
+        ['--color-border', 'dividers (decorative)'],
+        ['--color-border-strong', 'control outlines'],
+        ['--color-text', 'headings, body'],
+        ['--color-text-muted', 'lead, captions'],
+        ['--color-text-subtle', 'overlines, metadata'],
+        ['--color-work', 'Work galaxy'],
+        ['--color-play', 'Play galaxy'],
+        ['--color-about', 'About galaxy'],
+      ];
+      const sw = document.getElementById('swatches');
+      for (const [name, use] of tokens) {
+        const hex = v(name);
+        const r = ratio(hex, bg);
+        const grade = r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'UI 3:1' : 'decorative';
+        const textOn = lum(hex) > 0.18 ? 'var(--color-text-on-accent)' : 'var(--color-text)';
+        sw.insertAdjacentHTML(
+          'beforeend',
+          `<div class="swatch"><div class="swatch__chip" style="background:${hex};color:${textOn}">Aa</div>
+           <div class="swatch__body"><div class="swatch__name">${name}</div>
+           <div class="swatch__meta">${hex} · ${r.toFixed(1)}:1 on bg · ${grade}</div>
+           <div class="swatch__meta">${use}</div></div></div>`,
+        );
+      }
+      const steps = [
+        ['--text-3xl', 'Page title', 600],
+        ['--text-2xl', 'Galaxy name', 500],
+        ['--text-xl', 'Section heading', 500],
+        ['--text-lg', 'Lead and blurbs', 400],
+        ['--text-md', 'Reading text', 400],
+        ['--text-base', 'UI text', 400],
+        ['--text-sm', 'Captions', 400],
+        ['--text-xs', 'Nav and tags', 500],
+        ['--text-2xs', 'OVERLINE', 500],
+      ];
+      const type = document.getElementById('type');
+      for (const [tok, label, w] of steps) {
+        type.insertAdjacentHTML(
+          'beforeend',
+          `<div class="row"><code>${tok}</code><span style="font-size:var(${tok});font-weight:${w};line-height:1.2${
+            tok === '--text-2xs' ? ';letter-spacing:var(--tracking-overline)' : ''
+          }">${label}</span></div>`,
+        );
+      }
+      const spacing = document.getElementById('spacing');
+      for (const n of [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20]) {
+        spacing.insertAdjacentHTML(
+          'beforeend',
+          `<div class="space"><code class="tok" style="width:6rem">--space-${n}</code><span class="space__bar" style="width:var(--space-${n})"></span><span class="tok">${n * 4}px</span></div>`,
+        );
+      }
+    </script>
+  </body>
+</html>

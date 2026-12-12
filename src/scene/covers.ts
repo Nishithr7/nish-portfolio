@@ -18,8 +18,8 @@ const paintPlaceholder = (g: Galaxy, index: number) => {
   if (!ctx) return c;
 
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#080D1C');
-  bg.addColorStop(1, '#141C3A');
+  bg.addColorStop(0, '#0B0C10');
+  bg.addColorStop(1, '#1A1C22');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
@@ -29,7 +29,7 @@ const paintPlaceholder = (g: Galaxy, index: number) => {
     const y = Math.random() * H;
     const r = 30 + Math.random() * 90;
     const blob = ctx.createRadialGradient(x, y, 0, x, y, r);
-    blob.addColorStop(0, i % 3 === 0 ? '#E7E9EF' : g.hue);
+    blob.addColorStop(0, i % 3 === 0 ? '#EDEBE6' : g.hue);
     blob.addColorStop(1, 'transparent');
     ctx.globalAlpha = 0.25 + Math.random() * 0.35;
     ctx.fillStyle = blob;
@@ -37,14 +37,14 @@ const paintPlaceholder = (g: Galaxy, index: number) => {
   }
 
   // speckle
-  ctx.fillStyle = '#E7E9EF';
+  ctx.fillStyle = '#EDEBE6';
   for (let i = 0; i < 260; i++) {
     ctx.globalAlpha = Math.random() * 0.7;
     ctx.fillRect(Math.random() * W, Math.random() * H, 1.2, 1.2);
   }
 
   ctx.globalAlpha = 0.35;
-  ctx.fillStyle = '#E7E9EF';
+  ctx.fillStyle = '#EDEBE6';
   ctx.font = '600 110px "Space Grotesk", sans-serif';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'bottom';

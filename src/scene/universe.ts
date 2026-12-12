@@ -187,6 +187,8 @@ export const createUniverse = ({
       (on) => v.setHover(on),
     ),
   );
+  // each galaxy label carries its own accent, so the home view isn't one colour
+  galaxyLabels.forEach((l, i) => l.el.style.setProperty('--hue', views[i].data.hue));
 
   const orbLabels = new Map<GalaxyView, Label[]>();
   for (const v of views) {
