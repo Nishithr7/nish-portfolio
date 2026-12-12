@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.zip
+_backup*/
+.claude/
+.DS_Store
+Thumbs.db

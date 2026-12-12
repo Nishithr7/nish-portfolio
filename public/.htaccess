@@ -1,0 +1,5 @@
+# Old case-study links from the previous version of the site
+RewriteEngine On
+RewriteRule ^cosmic-syntax/?$ /project.html?g=play&p=cosmic-syntax [R=301,L]
+RewriteRule ^gesture-of-control/?$ /project.html?g=play&p=gesture-of-control [R=301,L]
+RewriteRule ^space-canvas/?$ /project.html?g=play&p=space-canvas [R=301,L]

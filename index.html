@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nish — Creative Technologist</title>
+    <meta name="description" content="Nish, creative technologist. Explore work, play and more across three galaxies." />
+    <meta name="theme-color" content="#060A14" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Doto:wght@500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <a class="logo" href="./">nish.design.space</a>
+
+    <nav class="topnav" aria-label="Galaxies">
+      <button type="button" class="topnav__link" data-g="">Home</button>
+      <button type="button" class="topnav__link" data-g="work">Work</button>
+      <button type="button" class="topnav__link" data-g="play">Play</button>
+      <button type="button" class="topnav__link" data-g="about">About</button>
+    </nav>
+
+    <header class="hero">
+      <h1 class="hero__title">
+        <span class="hero__hi" aria-live="polite">Hey!</span> I'm <span class="text-gradient">Nish</span>
+      </h1>
+      <p class="hero__tagline">
+        Creative technologist working at the intersection of immersive experiences and creative technology
+      </p>
+      <button type="button" class="btn-glow hero__cta">View Projects</button>
+      <button type="button" class="hero__scroll" aria-label="Scroll to work"><span></span></button>
+    </header>
+
+    <nav class="labels" aria-label="Galaxies and projects"></nav>
+
+    <div class="hud" hidden>
+      <button type="button" class="hud__back" aria-label="Back to home"><span aria-hidden="true">&larr;</span> Home</button>
+      <div class="hud__info">
+        <span class="hud__name"></span>
+        <span class="hud__tag"></span>
+      </div>
+      <span class="hud__hint">Scroll out to return</span>
+    </div>
+
+    <aside class="system-index" hidden aria-label="Projects in this system">
+      <p class="system-index__title"></p>
+      <ol class="system-index__list"></ol>
+    </aside>
+
+    <div class="fade" aria-hidden="true"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

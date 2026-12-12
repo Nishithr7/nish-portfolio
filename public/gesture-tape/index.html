@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gesture Tape</title>
+<script>
+  if (new URLSearchParams(location.search).has('embed')) {
+    document.documentElement.classList.add('embed');
+    document.documentElement.dataset.theme = 'dark';
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful tool, tidy like good hardware
+   IDEA: a cassette deck for hand motion: reels, transport keys, a tape counter
+   PICTURE: the deck itself: replay stage, spinning reels, hand-count timeline
+   COLOUR and TYPE: deck-plastic grey, ink, record red, blue hands; Archivo + Inter + JetBrains Mono
+   LAYOUT: deck first under a short title, then code, then the format */
+:root{color-scheme:light dark;
+  --bg:light-dark(#d9d6cf,#161616);--deck:light-dark(#ecebe6,#222221);--well:light-dark(#141414,#0b0b0b);
+  --ink:light-dark(#141414,#efede8);--mute:light-dark(#5d5a54,#a19d95);--line:light-dark(#c3bfb6,#3a3936);
+  --red:#ff4b1f;--blue:#4f7cff;--blue2:#9fb6ff;--key:light-dark(#f7f6f2,#2d2c2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2{font-family:Archivo,Inter,sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+.lede{max-width:62ch;margin:10px 0 24px;color:var(--mute);font-size:17px}
+.deck{background:var(--deck);border:1px solid var(--line);border-radius:18px;padding:clamp(12px,2vw,20px);box-shadow:0 1px 0 #fff4 inset,0 18px 40px -24px #0007}
+.stage{position:relative;aspect-ratio:16/9;background:var(--well);border-radius:10px;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage.drag{outline:3px dashed var(--red);outline-offset:-8px}
+.hud{position:absolute;left:12px;top:10px;font:500 13px/1.5 'JetBrains Mono',monospace;color:#d8d6d0;pointer-events:none}
+.hud b{color:#fff;font-weight:500}
+.hint{position:absolute;right:12px;bottom:10px;font-size:13px;color:#8b8882;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:14px}
+.reels{display:flex;align-items:center;gap:10px;background:var(--well);border-radius:999px;padding:6px 14px}
+.reels svg{width:40px;height:40px}
+.counter{font:500 15px 'JetBrains Mono',monospace;color:#f2f0ea;white-space:nowrap;min-width:8.5ch;text-align:right}
+.keys{display:flex;gap:6px}
+button,.btn{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--key);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--deck);border-color:var(--ink)}
+#play{background:var(--red);color:#fff;border-color:var(--red);min-width:64px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:48px;padding:0 10px}
+.seg button+button{border-left:1px solid var(--line)}
+.timeline{position:relative;height:44px;margin-top:14px;cursor:pointer;touch-action:none}
+.timeline canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.btn{position:relative}
+.spacer{flex:1}
+.status{font-size:14px;color:var(--mute);min-height:1.5em;margin-top:8px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{background:var(--deck);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{font:700 18px Archivo,sans-serif;margin:0 0 6px}
+.card p{margin:0 0 12px;color:var(--mute);font-size:15px}
+pre{overflow-x:auto;background:var(--well);color:#e9e7e1;border-radius:10px;padding:14px;margin:0;font:13.5px/1.6 'JetBrains Mono',monospace}
+.c{color:#8b8882}.k{color:#ff8a6b}.s{color:#a9c1ff}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.codehead button{min-height:36px;font-size:13px}
+ul.facts{margin:0;padding-left:20px;max-width:70ch}
+ul.facts li{margin:6px 0}
+code{font:14px 'JetBrains Mono',monospace;overflow-wrap:anywhere}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.spacer{display:none}}
+@media(prefers-reduced-motion:reduce){.reels svg g{transition:none}}
+
+/* embed mode: just the deck, in the portfolio's navy palette */
+.embed{--deck:hsl(222 45% 8%);--well:hsl(225 55% 3%);--line:hsl(222 30% 18%);--key:hsl(222 35% 13%);--ink:hsl(220 20% 92%);--mute:hsl(223 7% 60%)}
+.embed,.embed body{background:transparent}
+.embed body>section:not(:first-of-type){display:none}
+.embed .band{padding:0}
+.embed h1,.embed .lede{display:none}
+.embed .deck{border:0;border-radius:0;box-shadow:none;background:var(--deck)}
+</style>
+</head>
+<body>
+<section class="band">
+  <div class="wrap">
+    <h1>Gesture Tape</h1>
+    <p class="lede">Record MediaPipe hand tracking once, then replay it as JSON. Build and test gesture interfaces without standing in front of a camera.</p>
+
+    <div class="deck">
+      <div class="stage" id="stage">
+        <canvas id="view"></canvas>
+        <div class="hud" id="hud"></div>
+        <div class="hint">Drop a .tape.json here</div>
+      </div>
+
+      <div class="timeline" id="timeline" role="slider" tabindex="0" aria-label="Tape position" aria-valuemin="0">
+        <canvas id="tl"></canvas>
+      </div>
+      <div class="legend"><span><i style="background:var(--line)"></i>no hands</span><span><i style="background:var(--blue2)"></i>one hand</span><span><i style="background:var(--blue)"></i>two hands</span></div>
+
+      <div class="row">
+        <div class="reels" aria-hidden="true">
+          <svg viewBox="-20 -20 40 40"><circle r="19" fill="#3b2a22"/><circle id="packL" r="16" fill="#5a3f30"/><g id="hubL"><circle r="7" fill="#e9e7e1"/><path d="M0-7V-3M6-3.5L2.6-1.5M-6-3.5L-2.6-1.5M0 7V3M6 3.5L2.6 1.5M-6 3.5L-2.6 1.5" stroke="#141414" stroke-width="1.6"/></g></svg>
+          <span class="counter" id="counter">0:00.0</span>
+          <svg viewBox="-20 -20 40 40"><circle r="19" fill="#3b2a22"/><circle id="packR" r="9" fill="#5a3f30"/><g id="hubR"><circle r="7" fill="#e9e7e1"/><path d="M0-7V-3M6-3.5L2.6-1.5M-6-3.5L-2.6-1.5M0 7V3M6 3.5L2.6 1.5M-6 3.5L-2.6 1.5" stroke="#141414" stroke-width="1.6"/></g></svg>
+        </div>
+        <div class="keys">
+          <button id="rew" aria-label="Back to start">⏮</button>
+          <button id="play" aria-label="Play or pause">▶</button>
+          <button id="step" aria-label="Step one frame">⏭</button>
+        </div>
+        <div class="seg" id="speed" aria-label="Speed">
+          <button data-s="0.25">¼×</button><button data-s="0.5">½×</button><button data-s="1" aria-pressed="true">1×</button><button data-s="2">2×</button>
+        </div>
+        <div class="spacer"></div>
+        <button id="loop" aria-pressed="true">Loop</button>
+        <button id="mirror" aria-pressed="false">Mirror</button>
+        <button id="smooth" aria-pressed="true">Interpolate</button>
+        <label class="btn">Load tape<input type="file" id="file" accept=".json,application/json"></label>
+        <button id="copy">Copy JSON</button>
+      </div>
+      <div class="status" id="status" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Two lines to switch</h2>
+    <div class="cols">
+      <div class="card">
+        <div class="codehead"><h3>Record</h3><button data-copy="rec">Copy</button></div>
+        <p>Wrap your HandLandmarker. It keeps working as before, and every frame goes on tape.</p>
+<pre id="rec"><span class="k">import</span> { TapeRecorder, downloadTape } <span class="k">from</span> <span class="s">'gesture-tape'</span>;
+
+<span class="k">const</span> recorder = <span class="k">new</span> TapeRecorder({ name: <span class="s">'pinch-drag'</span> });
+<span class="k">const</span> hands = recorder.wrap(handLandmarker);
+
+recorder.start();
+<span class="c">// …your loop calls hands.detectForVideo(video, now)</span>
+downloadTape(recorder.stop());</pre>
+      </div>
+      <div class="card">
+        <div class="codehead"><h3>Replay</h3><button data-copy="play2">Copy</button></div>
+        <p>TapePlayer has the same <code>detectForVideo()</code>, so the rest of your code doesn't change.</p>
+<pre id="play2"><span class="k">import</span> { TapePlayer, loadTape } <span class="k">from</span> <span class="s">'gesture-tape'</span>;
+
+<span class="k">const</span> hands = useTape
+  ? <span class="k">new</span> TapePlayer(<span class="k">await</span> loadTape(<span class="s">'pinch-drag.tape.json'</span>))
+  : handLandmarker;
+
+<span class="c">// same call, same result shape</span>
+<span class="k">const</span> result = hands.detectForVideo(video, performance.now());</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>What's on a tape</h2>
+    <ul class="facts">
+      <li>One JSON file: a <code>meta</code> block (name, duration, fps, hand count, video size) and a list of <code>frames</code>, one per line.</li>
+      <li>Each frame has a time <code>t</code> in milliseconds and its hands. A hand has <code>handedness</code>, <code>score</code> and 63 numbers: x, y, z for the 21 landmarks. World landmarks are optional.</li>
+      <li>Empty frames are kept, so pauses and hands leaving the camera replay with their real timing.</li>
+      <li>Playback blends between recorded frames, matching hands by side and position, so a 30 fps tape stays smooth at 60 fps or ¼ speed.</li>
+      <li>Utilities: <code>trimTape</code>, <code>mirrorTape</code>, <code>concatTapes</code>, <code>loadTape</code>, <code>stringifyTape</code>.</li>
+    </ul>
+    <p class="status">The sample tape is procedurally generated hands: open palm, wave, fist, pinch-drag, then a two-hand stretch. Recording needs a camera, which this page can't use; run <code>examples/record.html</code> locally.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0"><div class="wrap"><footer>Gesture Tape · MIT license · by Nish</footer></div></section>
+
+<script type="module">
+import { TapePlayer, mirrorTape, stringifyTape, validateTape, HAND_CONNECTIONS } from './gesture-tape.js';
+{
+const $ = (id) => document.getElementById(id);
+const view = $('view'), tl = $('tl'), hud = $('hud'), status = $('status');
+let base = null, player = null, mirrored = false, frameDur = 33.3;
+const opts = { loop: true, interpolate: true, speed: 1 };
+
+const say = (msg) => { status.textContent = msg; };
+const fmt = (ms) => { const s = ms / 1000; return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`; };
+
+function setTape(tape, keepTime = false) {
+  const t = player ? player.currentTime() : 0;
+  const wasPlaying = player ? player.playing : true;
+  base = tape;
+  const shown = mirrored ? mirrorTape(tape) : tape;
+  player = new TapePlayer(shown, { ...opts, autoplay: false });
+  frameDur = shown.meta.fps ? 1000 / shown.meta.fps : 33.3;
+  if (keepTime) player.seek(t);
+  if (wasPlaying) player.play();
+  player.onEnd = syncPlay;
+  $('timeline').setAttribute('aria-valuemax', Math.round(player.duration));
+  drawTimeline();
+  syncPlay();
+}
+
+// ---- simple gesture labels, computed from the replayed landmarks ----
+const P = (h, i) => [h.landmarks[i * 3], h.landmarks[i * 3 + 1]];
+const d = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * 0.5625);
+function label(h) {
+  const size = d(P(h, 0), P(h, 9)) || 1e-6;
+  if (d(P(h, 4), P(h, 8)) / size < 0.35) return 'pinch';
+  const tips = [8, 12, 16, 20].map((i) => d(P(h, i), P(h, 0)) / size);
+  if (tips.every((v) => v < 1.15)) return 'fist';
+  return 'open';
+}
+
+// ---- drawing ----
+function fit(c) {
+  const r = c.getBoundingClientRect(), k = devicePixelRatio || 1;
+  const w = Math.round(r.width * k), h = Math.round(r.height * k);
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  return [w, h, k];
+}
+
+function drawHands(ctx, hands, W, H, alpha, k, tipsOnly) {
+  for (const h of hands) {
+    const col = h.handedness === 'Left' ? '#ff4b1f' : '#4f7cff';
+    const pts = Array.from({ length: 21 }, (_, i) => [h.landmarks[i * 3] * W, h.landmarks[i * 3 + 1] * H, h.landmarks[i * 3 + 2]]);
+    ctx.globalAlpha = alpha;
+    if (!tipsOnly) {
+      ctx.strokeStyle = col; ctx.lineWidth = 3 * k; ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (const [a, b] of HAND_CONNECTIONS) { ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); }
+      ctx.stroke();
+      ctx.fillStyle = '#f2f0ea';
+      pts.forEach(([x, y, z], i) => {
+        const r = ([4, 8, 12, 16, 20].includes(i) ? 5 : 3.2) * k * (1 - Math.max(-0.5, Math.min(0.5, z * 4)));
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      });
+    } else {
+      ctx.fillStyle = col;
+      for (const i of [4, 8]) { ctx.beginPath(); ctx.arc(pts[i][0], pts[i][1], 2.6 * k, 0, 7); ctx.fill(); }
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawStage() {
+  const ctx = view.getContext('2d');
+  const [W, H, k] = fit(view);
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = '#ffffff10'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 1; x < 16; x++) { ctx.moveTo((x / 16) * W, 0); ctx.lineTo((x / 16) * W, H); }
+  for (let y = 1; y < 9; y++) { ctx.moveTo(0, (y / 9) * H); ctx.lineTo(W, (y / 9) * H); }
+  ctx.stroke();
+  if (!player) return;
+  const t = player.currentTime();
+  for (let i = 14; i >= 1; i--) {               // fading trail of thumb and index tips
+    const pt = t - i * 30;
+    if (pt < 0) break;
+    drawHands(ctx, player.handsAt(pt), W, H, 0.5 * (1 - i / 15), k, true);
+  }
+  const hands = player.handsAt(t);
+  drawHands(ctx, hands, W, H, 1, k, false);
+  const frame = Math.min(player.frames.length - 1, Math.round(t / frameDur));
+  hud.innerHTML = '';
+  const line = (txt) => { const div = document.createElement('div'); div.textContent = txt; hud.appendChild(div); };
+  line(`${player.meta.name}`);
+  line(`frame ${frame} / ${player.frames.length - 1}`);
+  hands.forEach((h) => line(`${h.handedness.toLowerCase()} · ${label(h)}`));
+  if (!hands.length) line('no hands');
+  $('counter').textContent = fmt(t);
+  const p = player.duration ? t / player.duration : 0;
+  $('packL').setAttribute('r', (16 - p * 7).toFixed(2));
+  $('packR').setAttribute('r', (9 + p * 7).toFixed(2));
+  const ang = (t / 1000) * 140;
+  $('hubL').setAttribute('transform', `rotate(${ang})`);
+  $('hubR').setAttribute('transform', `rotate(${ang * 0.8})`);
+  $('timeline').setAttribute('aria-valuenow', Math.round(t));
+  drawPlayhead(t);
+}
+
+let tlImage = null;
+function drawTimeline() {
+  const [W, H] = fit(tl);
+  const off = document.createElement('canvas'); off.width = W; off.height = H;
+  const ctx = off.getContext('2d');
+  const c0 = getComputedStyle(document.querySelector('.legend i')).backgroundColor || '#c3bfb6';
+  ctx.fillStyle = c0; ctx.fillRect(0, H * 0.3, W, H * 0.4);
+  const f = player.frames, D = player.duration || 1;
+  f.forEach((fr, i) => {
+    const n = fr.hands.length; if (!n) return;
+    const x0 = (fr.t / D) * W, x1 = ((f[i + 1] ? f[i + 1].t : fr.t + frameDur) / D) * W;
+    ctx.fillStyle = n > 1 ? '#4f7cff' : '#9fb6ff';
+    ctx.fillRect(x0, H * 0.3, Math.max(1, x1 - x0 + 0.5), H * 0.4);
+  });
+  tlImage = off;
+}
+function drawPlayhead(t) {
+  const ctx = tl.getContext('2d');
+  const [W, H, k] = fit(tl);
+  ctx.clearRect(0, 0, W, H);
+  if (tlImage) ctx.drawImage(tlImage, 0, 0, W, H);
+  const x = (t / (player.duration || 1)) * W;
+  ctx.fillStyle = '#ff4b1f';
+  ctx.fillRect(x - 1.5 * k, 0, 3 * k, H);
+  ctx.beginPath(); ctx.arc(x, 4 * k, 6 * k, 0, 7); ctx.fill();
+}
+
+function loop() { drawStage(); requestAnimationFrame(loop); }
+
+// ---- controls ----
+function syncPlay() { $('play').textContent = player && player.playing ? '❚❚' : '▶'; }
+$('play').onclick = () => { player.playing ? player.pause() : player.play(); syncPlay(); };
+$('rew').onclick = () => player.seek(0);
+$('step').onclick = () => { player.pause(); player.seek(player.currentTime() + frameDur); syncPlay(); };
+$('speed').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  opts.speed = +b.dataset.s; player.speed = opts.speed;
+  for (const x of $('speed').children) x.setAttribute('aria-pressed', x === b);
+};
+const toggle = (id, fn) => { $(id).onclick = () => { const on = $(id).getAttribute('aria-pressed') !== 'true'; $(id).setAttribute('aria-pressed', on); fn(on); }; };
+toggle('loop', (on) => { opts.loop = on; setTape(base, true); });
+toggle('mirror', (on) => { mirrored = on; setTape(base, true); });
+toggle('smooth', (on) => { opts.interpolate = on; setTape(base, true); say(on ? 'Blending between frames.' : 'Showing raw recorded frames only. Try ¼× to see the steps.'); });
+
+const tlEl = $('timeline');
+let scrubbing = false, resume = false;
+const seekTo = (e) => { const r = tlEl.getBoundingClientRect(); player.seek(((e.clientX - r.left) / r.width) * player.duration); };
+tlEl.onpointerdown = (e) => { scrubbing = true; resume = player.playing; player.pause(); tlEl.setPointerCapture(e.pointerId); seekTo(e); syncPlay(); };
+tlEl.onpointermove = (e) => { if (scrubbing) seekTo(e); };
+tlEl.onpointerup = () => { scrubbing = false; if (resume) player.play(); syncPlay(); };
+tlEl.onkeydown = (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    player.seek(player.currentTime() + (e.key === 'ArrowRight' ? 1 : -1) * frameDur * (e.shiftKey ? 10 : 1));
+  }
+};
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && !['BUTTON', 'INPUT'].includes(document.activeElement.tagName)) { e.preventDefault(); $('play').click(); }
+});
+
+async function readFile(file) {
+  try {
+    const tape = validateTape(JSON.parse(await file.text()));
+    mirrored = false; $('mirror').setAttribute('aria-pressed', 'false');
+    player = null; setTape(tape);
+    say(`Loaded “${tape.meta.name}”: ${tape.meta.frameCount} frames, ${(tape.meta.duration / 1000).toFixed(1)} s.`);
+  } catch (err) { say(`That file didn't load: ${err.message}`); }
+}
+$('file').onchange = (e) => e.target.files[0] && readFile(e.target.files[0]);
+const stage = $('stage');
+stage.ondragover = (e) => { e.preventDefault(); stage.classList.add('drag'); };
+stage.ondragleave = () => stage.classList.remove('drag');
+stage.ondrop = (e) => { e.preventDefault(); stage.classList.remove('drag'); if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); };
+
+async function copy(text, okMsg) {
+  try { await navigator.clipboard.writeText(text); say(okMsg); }
+  catch { say('Copying was blocked here. Select the text and copy it by hand.'); }
+}
+$('copy').onclick = () => copy(stringifyTape(player.tape), 'Tape JSON copied. Paste it into a .tape.json file.');
+document.querySelectorAll('[data-copy]').forEach((b) => { b.onclick = () => copy($(b.dataset.copy).textContent, 'Code copied.'); });
+
+new ResizeObserver(() => player && drawTimeline()).observe(tl);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => player && drawTimeline());
+
+fetch('./sample-gestures.tape.json').then((r) => r.json()).then((tape) => {
+  setTape(tape);
+  say('Playing the sample tape. Scrub the timeline, try ¼× with Interpolate off, or load your own tape.');
+  loop();
+}).catch(() => say('The sample tape could not be loaded.'));
+}
+{
+  const report = () => parent.postMessage({ type: 'embed-height', height: document.documentElement.scrollHeight }, '*');
+  if (document.documentElement.classList.contains('embed')) { new ResizeObserver(report).observe(document.body); report(); }
+}
+
+</script>
+</body>
+</html>

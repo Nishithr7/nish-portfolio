@@ -1,0 +1,298 @@
+@import '../ui/grain.css';
+
+:root {
+  /* palette from nishdesign.space */
+  --bg: hsl(222 50% 5%);
+  --bg-deep: hsl(225 55% 3%);
+  --fg: hsl(220 20% 92%);
+  --muted-fg: hsl(223 7% 52%);
+  --card: hsl(222 45% 8%);
+  --border: hsl(222 30% 18%);
+  --primary: hsl(230 70% 60%);
+  --secondary: hsl(200 80% 55%);
+  --accent: hsl(260 60% 55%);
+  --gradient-primary: linear-gradient(135deg, hsl(230 70% 60% / 0.9), hsl(200 80% 55% / 0.9));
+  --hue: var(--primary);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  color: var(--fg);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 30%, hsl(230 70% 60% / 0.08), transparent 70%),
+    linear-gradient(180deg, var(--bg), var(--bg-deep));
+  background-attachment: fixed;
+}
+
+.page__sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.page__main {
+  position: relative;
+  z-index: 2;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: clamp(5rem, 12vh, 7rem) 1.5rem 4rem;
+  animation: page-in 0.8s ease-out both;
+}
+
+.page__logo {
+  position: fixed;
+  top: 1.25rem;
+  left: 1.5rem;
+  z-index: 3;
+  font-family: 'Doto', 'Space Grotesk', monospace;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--fg);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.page__logo:hover,
+.page__logo:focus-visible {
+  color: var(--primary);
+}
+
+.page__back {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--hue) 50%, transparent);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--hue);
+  text-decoration: none;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.page__back:hover,
+.page__back:focus-visible {
+  background: var(--hue);
+  color: var(--bg);
+}
+
+.page__kicker {
+  margin: 3rem 0 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--hue);
+}
+
+.page__title {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 500;
+  font-size: clamp(2.6rem, 7.5vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.page__blurb {
+  max-width: 38rem;
+  margin: 1.5rem 0 0;
+  font-size: 1.15rem;
+  line-height: 1.65;
+  opacity: 0.9;
+}
+
+.page__pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--hue) 25%, transparent);
+}
+.page__pager a {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.2rem;
+  color: var(--fg);
+  text-decoration: none;
+}
+.page__pager a:hover,
+.page__pager a:focus-visible {
+  color: var(--hue);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page__main {
+    animation: none;
+  }
+}
+
+/* ---- case study template (pages whose project has caseStudy data) ---- */
+
+.page--study .page__main {
+  max-width: 60rem;
+}
+
+.study__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin: 2.25rem 0 0;
+}
+.study__meta-item dt {
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--muted-fg);
+}
+.study__meta-item dd {
+  margin: 0.3rem 0 0;
+  font-size: 1rem;
+}
+
+.study__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.study__tags li {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: color-mix(in srgb, var(--fg) 80%, transparent);
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+}
+
+.study__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+.study__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  background: var(--hue);
+  color: var(--bg);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: filter 0.2s;
+}
+.study__link:hover,
+.study__link:focus-visible {
+  filter: brightness(1.15);
+}
+
+.study__demo {
+  margin: 3rem 0 0;
+}
+.study__frame {
+  display: block;
+  width: 100%;
+  height: 640px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+}
+.study__demo figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--muted-fg);
+  max-width: 44rem;
+}
+
+.study__section {
+  max-width: 42rem;
+  margin-top: 3.5rem;
+}
+.study__heading {
+  margin: 0 0 0.9rem;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+.study__section p {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  opacity: 0.88;
+}
+.study__code {
+  margin: 1.25rem 0 0;
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-deep);
+  font: 0.85rem/1.65 ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  color: color-mix(in srgb, var(--fg) 90%, transparent);
+}
+
+.study__figures {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.study__figures--pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+.study__figures--hero {
+  margin-top: 3rem;
+}
+.study__figure {
+  margin: 0;
+}
+.study__figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+.study__figure figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--muted-fg);
+}
+
+/* YouTube videos keep a 16:9 frame */
+.study__frame--video {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+/* wide diagrams (e.g. node graphs) are shown whole, not cropped */
+.study__figure--natural img {
+  aspect-ratio: auto;
+  object-fit: contain;
+}
